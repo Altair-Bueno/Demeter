@@ -11,7 +11,6 @@ export BAT_STYLE='plain'
 export _ZO_ECHO=1
 export SCCACHE_CACHE_SIZE='5G'
 export NODE_REPL_HISTORY=""
-export PNPM_HOME="$HOME/.config/pnpm"
 export HOMEBREW_PREFIX="/opt/homebrew";
 export HOMEBREW_BUNDLE_DUMP_NO_VSCODE=1
 export HOMEBREW_BUNDLE_FILE_GLOBAL="$XDG_DATA_HOME/Brewfile-$(uname)"
@@ -19,8 +18,6 @@ export HOMEBREW_CELLAR="$HOMEBREW_PREFIX/Cellar"
 export HOMEBREW_REPOSITORY="$HOMEBREW_PREFIX"
 export HOMEBREW_NO_ASK=1
 export INFOPATH="$HOMEBREW_PREFIX/share/info:${INFOPATH:-}"
-export FNM_PATH="$HOME/.config/fnm"
-export FNM_COREPACK_ENABLED="true"
 export MINICOM='-c on'
 (( $+commands[xcrun] )) && export SDKROOT=$(xcrun --show-sdk-path)
 
@@ -31,15 +28,12 @@ path=(
     "$DEMETER/scripts"
     # Rust cargo
     "$HOME/.cargo/bin"
-    # Pnpm
-    "$PNPM_HOME"
-    # Fnm
-    "$FNM_PATH"
+    # Mise shims (non-interactive shells; interactive ones use `mise activate`)
+    "$XDG_DATA_HOME/mise/shims"
     # Local binaries
     "$HOME/.local/bin"
     # Homebrew
     '/opt/homebrew/bin'
-    '/opt/homebrew/opt/make/libexec/gnubin'
     '/opt/homebrew/opt/rustup/bin'
     # System paths
     '/Library/Developer/CommandLineTools/usr/bin'
@@ -56,7 +50,3 @@ fpath=(
 
 path=(${(u)path})
 fpath=(${(u)fpath})
-
-if command -v fnm > /dev/null; then
-    eval "$(fnm env --use-on-cd --shell zsh)"
-fi

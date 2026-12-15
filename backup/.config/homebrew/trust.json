@@ -1,12 +1,10 @@
 {
-  "trustedtaps": [
-    "narugit/tap",
-    "socktainer/tap",
-    "tako8ki/tap",
-    "terror/tap",
-    "veeso/termscp"
-  ],
+  "trustedtaps": [],
   "trustedformulae": [
+    "epistates/tap/mcp-safari-server",
     "rtk-ai/tap/icm"
+  ],
+  "trustedcasks": [
+    "epistates/tap/mcp-safari"
   ]
 }

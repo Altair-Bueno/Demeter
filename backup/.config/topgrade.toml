@@ -29,7 +29,6 @@ pre_sudo = true
 
 # Disable specific steps - same options as the command line flag
 # disable = ["system", "emacs"]
-
 # Run these steps before all others
 # first = ["chezmoi"]
 
@@ -506,4 +505,4 @@ repos = [
 [rustup]
 # If set, updates only these channels.
 # (default: [] (all channels))
-channels = ["stable"]
+channels = ["stable", "nightly"]
