@@ -43,7 +43,12 @@ jobs:
           done
           test -f "$HOME"/.config.before-demeter-*/from-before
           test -f "$HOME/Demeter/submodules/zsh-autopair/autopair.zsh"
-          grep "67512202+Altair-Bueno@users.noreply.github.com" "$HOME/.gitconfig"
+          case "$RUNNER_OS" in
+            macOS) os=macOS ;;
+            Linux) os=linux ;;
+          esac
+          test "$(readlink "$HOME/.gitconfig")" = "$HOME/Demeter/$os/.gitconfig"
+          git config --file "$HOME/.gitconfig" user.email
           zsh -n "$HOME/.zshrc" "$HOME/.zprofile"
       - name: Check the Brewfile
         if: runner.os == 'macOS'
