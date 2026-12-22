@@ -1,22 +1,61 @@
-# This github action will check if the backup was successfully restored on
-# macos and Ubuntu
+# Checks that the backup can be restored on macOS and Ubuntu
 name: Test restore script
+
 on:
   workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
 jobs:
-  build:
+  restore:
+    name: Restore (${{ matrix.os }})
     strategy:
+      fail-fast: false
       matrix:
-        os: ["macos-latest"]
+        os:
+          - macos-latest
+          - ubuntu-latest
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v3
-      - name: Install backup
-        run: zsh ./restore.sh
-        shell: zsh {0}
-      - name: Check backup
+      - uses: actions/checkout@v7
+      - name: Install zsh
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y zsh
+      - name: Restore the backup of this commit
         run: |
-          test -d $HOME/Demeter
-          test -f $HOME/.zshrc
-          test -f $HOME/.zprofile
-          cat $HOME/.gitconfig | grep "67512202+Altair-Bueno@users.noreply.github.com"
+          mkdir -p "$HOME/.config"
+          touch "$HOME/.config/from-before"
+          zsh ./restore.sh
+        env:
+          REMOTE_URL: ${{ github.workspace }}
+          SKIP_PACKAGES: "1"
+      - name: Check the restored files
+        run: |
+          set -ex
+          test "$(git -C "$HOME/Demeter" rev-parse HEAD)" = "$(git rev-parse HEAD)"
+          for name in .config .zshrc .zprofile .pandoc; do
+            test "$(readlink "$HOME/$name")" = "$HOME/Demeter/backup/$name"
+          done
+          test -f "$HOME"/.config.before-demeter-*/from-before
+          test -f "$HOME/Demeter/submodules/zsh-autopair/autopair.zsh"
+          grep "67512202+Altair-Bueno@users.noreply.github.com" "$HOME/.gitconfig"
+          zsh -n "$HOME/.zshrc" "$HOME/.zprofile"
+      - name: Check the Brewfile
+        if: runner.os == 'macOS'
+        run: brew bundle list --all --file=backup/.config/Brewfile-Darwin
+
+  ci-check:
+    name: Check all statuses are green
+    if: always()
+    needs:
+      - restore
+    runs-on: ubuntu-latest
+    steps:
+      - uses: re-actors/alls-green@v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}

@@ -15,6 +15,8 @@ set -ex
 export REMOTE_URL="${REMOTE_URL:-https://github.com/Altair-Bueno/Demeter}"
 # Where is the backup folder. VSC folder name and system folder must match
 export DEMETER="$HOME/Demeter"
+# Set to 1 to link the configs without installing any software
+export SKIP_PACKAGES="${SKIP_PACKAGES:-0}"
 required_paths=( "$HOME/.cache/zsh/" )
 
 ###############################################################################
@@ -42,7 +44,7 @@ function clone_demeter_repository {
 		fi
 	else 
 		: "Found no backup on $DEMETER. Cloning from remote"
-		git -C "$(dirname "$DEMETER")" clone "$REMOTE_URL"
+		git -C "$(dirname "$DEMETER")" clone --recurse-submodules "$REMOTE_URL" "$DEMETER"
 	fi
 }
 
@@ -50,22 +52,34 @@ function link_backup {
 	: "Linking backup"
 	for TEMP in $DEMETER/backup/*(D)
 	do
+		target="$HOME/${TEMP:t}"
+		if [[ -e "$target" && ! -L "$target" ]]
+		then
+			: "$target already exists. Keeping it aside"
+			mv "$target" "$target.before-demeter-$(date +%s)"
+		fi
 		ln -nfs "$TEMP" "$HOME/"
 	done
 }
 
 function setup_macos() {
-  : Install xcode commandline tools
-  xcode-select --install || true
-
   : Link macos config
   rm "$HOME/.gitconfig" || true
   ln -nfs "$DEMETER/macOS/.gitconfig" "$HOME/.gitconfig"
 
+  if [[ "$SKIP_PACKAGES" == 1 ]]
+  then
+      return
+  fi
+
+  : Install xcode commandline tools
+  xcode-select --install || true
+
   : Installing HomeBrew and software "https://github.com/Homebrew/install/#install-homebrew-on-macos-or-linux"
   export NONINTERACTIVE=1
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  brew bundle install --global
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+  brew bundle install --file="$DEMETER/backup/.config/Brewfile-Darwin"
 }
 
 function setup_linux {
